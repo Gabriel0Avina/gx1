@@ -10,13 +10,21 @@ export const materialSchema = z.object({ id, client: text, project: text, name: 
 export const routineSchema = z.object({ id, client: text, title: z.string().min(1).max(200), frequency: z.enum(['weekly', 'monthly']), nextDate: z.iso.date(), paused: z.boolean() });
 export const clientNameSchema = z.string().trim().min(1).max(100);
 export const maxCustomClients = 100;
-export const workspaceSchema = z.object({ customClients: z.array(clientNameSchema).max(maxCustomClients).optional(), tasks: z.array(taskSchema).max(5000), projects: z.array(projectSchema).max(500), materials: z.array(materialSchema).max(5000), routines: z.array(routineSchema).max(500), history: z.array(z.object({ id, client: text, text, at: text })).max(5000) });
+export const clients = ['Ecopests', 'Caycer', 'RP Carpintería', 'GX1'];
+export const contactSchema = z.object({
+  client: clientNameSchema,
+  name: z.string().trim().max(120),
+  email: z.union([z.literal(''), z.email().max(254)]),
+  phone: z.string().trim().max(35).regex(/^[0-9 +().-]*$/),
+  notes: z.string().trim().max(1500),
+});
+export type Contact = z.infer<typeof contactSchema>;
+export const workspaceSchema = z.object({ contacts: z.array(contactSchema).max(maxCustomClients + clients.length).optional(), customClients: z.array(clientNameSchema).max(maxCustomClients).optional(), tasks: z.array(taskSchema).max(5000), projects: z.array(projectSchema).max(500), materials: z.array(materialSchema).max(5000), routines: z.array(routineSchema).max(500), history: z.array(z.object({ id, client: text, text, at: text })).max(5000) });
 export type Task = z.infer<typeof taskSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export type Material = z.infer<typeof materialSchema>;
 export type Routine = z.infer<typeof routineSchema>;
 export type Workspace = z.infer<typeof workspaceSchema>;
-export const clients = ['Ecopests', 'Caycer', 'RP Carpintería', 'GX1'];
 
 function clientKey(name: string) {
   return name.trim().normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('es');
@@ -83,4 +91,34 @@ export function withTaskStatus(task: Task, status: Task['status'], now = new Dat
 export function orderTasks(tasks: Task[]) {
   return [...tasks].sort((a, b) => Number(b.priority)-Number(a.priority) ||
     (a.dueDate || '9999').localeCompare(b.dueDate || '9999') || a.title.localeCompare(b.title,'es'));
+}
+
+export type Period = 'Semana' | 'Mes';
+
+export function periodDays(anchor: string, period: Period) {
+  if (period === 'Semana') return weekDays(anchor);
+  const start = anchor.slice(0,7) + '-01';
+  const last = addDays(nextOccurrence(start, 'monthly'), -1);
+  return Array.from({length:Number(last.slice(-2))}, (_,i)=>addDays(start,i));
+}
+
+export function productivity(tasks: Task[], days: string[], current: string) {
+  const counts = new Map(days.map(day=>[day,0]));
+  let completed = 0, onTime = 0, late = 0, overdue = 0, pending = 0, unknown = 0;
+  for (const task of tasks) {
+    const finished = task.status === 'Hecho';
+    const day = finished && task.completedAt ? today(new Date(task.completedAt)) : '';
+    if (counts.has(day)) {
+      counts.set(day, (counts.get(day) ?? 0) + 1);
+      completed++;
+    }
+    if (!counts.has(task.dueDate)) continue;
+    if (!finished) {
+      if (task.dueDate < current) overdue++;
+      else pending++;
+    } else if (!day) unknown++;
+    else if (day <= task.dueDate) onTime++;
+    else late++;
+  }
+  return { daily: Array.from(counts.values()), completed, onTime, late, overdue, pending, unknown };
 }

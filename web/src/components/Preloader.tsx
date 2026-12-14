@@ -5,19 +5,15 @@ import gsap from "gsap";
 import { markBooted, shouldBoot } from "@/lib/boot";
 
 /* Secuencia de arranque: telemetría que se enciende, contador y wipe diagonal.
-   Renderiza null en SSR y solo aparece antes del primer paint (useLayoutEffect),
-   así que sin JS o con reduced-motion nunca bloquea el contenido. */
+   Oculto hasta que el navegador confirme que debe iniciar. */
 export default function Preloader() {
-  const [active, setActive] = useState(false);
+  const [active, setActive] = useState(true);
   const ref = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    if (!shouldBoot()) return;
-    setActive(true);
-  }, []);
-
-  useLayoutEffect(() => {
-    if (!active || !ref.current) return;
+    if (!active || !ref.current || !shouldBoot()) return;
+    const overlay = ref.current;
+    overlay.style.display = "flex";
 
     const counter = { value: 0 };
     const counterEl = ref.current.querySelector("[data-boot='counter']");
@@ -65,6 +61,7 @@ export default function Preloader() {
     return () => {
       window.clearTimeout(failsafe);
       tl.kill();
+      overlay.style.display = "none";
     };
   }, [active]);
 
@@ -75,7 +72,7 @@ export default function Preloader() {
       ref={ref}
       aria-hidden
       className="fixed inset-0 z-50 flex flex-col justify-end bg-void-deep px-5 pb-10 sm:px-8"
-      style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)" }}
+      style={{ display: "none", clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)" }}
     >
       <div className="mx-auto w-full max-w-[1400px]">
         <p data-boot="row" className="type-telemetry text-ink-dim">

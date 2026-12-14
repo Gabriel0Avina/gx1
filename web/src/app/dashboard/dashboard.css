@@ -70,3 +70,61 @@
   .gx-kanban-lane:not(.is-mobile-lane){display:none}
   .gx-client-directory .gx-primary{font-size:13px;padding:10px}
 }
+
+/* Clientes, entregas y productividad */
+.gx-app .gx-dock{display:none}
+.gx-contact,.gx-client-due,.gx-chart,.gx-compliance,.gx-due,.gx-dates{padding:clamp(14px,2vw,24px);margin-bottom:20px;min-width:0}
+.gx-contact,.gx-contact fieldset,.gx-contact label{display:grid;gap:12px;overflow-wrap:anywhere}
+.gx-contact fieldset{min-width:0;border:0;padding:0;margin:0}
+.gx-contact label{gap:5px;font-size:14px}
+.gx-contact input,.gx-contact textarea,.gx-schedule select{min-width:0;max-width:100%;border:1px solid #acbdcb;border-radius:7px;background:white;padding:10px;font:inherit}
+.gx-contact a{display:flex;align-items:center;gap:8px;color:var(--gx-accent-ink)}
+.gx-contact a svg{flex:none}
+.gx-contact p{white-space:pre-wrap}
+.gx-contact [role=alert],.gx-due-row b{color:#a53620}
+.gx-period,.gx-period>div,.gx-compliance>div{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.gx-period{margin:12px 0 22px;gap:14px}
+.gx-period h2{font-size:18px;text-align:center;min-width:170px}
+.gx-schedule button[aria-pressed=true]{color:white;background:var(--gx-navy);border-color:var(--gx-navy)}
+.gx-agenda{display:grid;grid-template-columns:minmax(365px,1fr) 1.2fr;gap:20px;align-items:start}
+.gx-dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:4px}
+.gx-dates>small{color:var(--gx-muted);padding-block:8px}
+.gx-dates button{padding:5px 0;gap:1px;flex-direction:column;min-height:58px;border-color:transparent;font-variant-numeric:tabular-nums}
+.gx-dates button[aria-current]{border-color:var(--gx-accent-ink)}
+.gx-dates button small{font-size:12px;min-height:16px;font-weight:700;min-width:20px;border-radius:5px}
+.gx-dates button small:not(:empty){background:#b2f0f6;color:#104759}
+.gx-due .gx-due-row{display:grid;width:100%;text-align:left;grid-template-columns:auto minmax(0,1fr) auto;border:0;border-top:1px solid var(--gx-line);border-radius:0;padding:16px 0;gap:14px;font-size:14px}
+.gx-due-row span{display:grid;gap:4px;overflow-wrap:anywhere}
+.gx-due-row small,.gx-due-row time{color:var(--gx-muted);font-size:13px}
+.gx-chart{color:white;background:var(--gx-navy)}
+.gx-chart strong{font-size:38px;letter-spacing:-1px;margin-right:6px}
+.gx-chart p{color:#c7d6e2;font-size:13px;margin-top:14px}
+.gx-bars{display:flex;gap:4px;align-items:end;margin-top:24px;overflow-x:auto;padding-bottom:10px}
+.gx-bars div{flex:1;min-width:26px;text-align:center;display:grid;justify-items:center;gap:5px}
+.gx-bars b,.gx-bars small{min-height:18px;font-size:12px}
+.gx-bars i{width:80%;max-width:54px;border-radius:4px 4px 0 0;background:var(--gx-cyan);min-height:1px}
+.gx-compliance>div{border-top:1px solid var(--gx-line);padding:12px 0}
+.gx-compliance h2{margin-bottom:16px}
+@media(max-width:1100px){.gx-agenda{grid-template-columns:1fr;gap:0}}
+@media(max-width:700px){
+ .gx-app .gx-main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+ .gx-app .gx-dock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;inset:auto 0 0;z-index:24;background:var(--gx-navy);padding:5px 3px calc(5px + env(safe-area-inset-bottom));box-shadow:0 -5px 20px #0e203115}
+ .gx-app .gx-dock button{border:0;color:#d2dfea;font-size:11px;padding:6px 0;min-height:52px;gap:4px;flex-direction:column}
+ .gx-app .gx-dock button:hover,.gx-app .gx-dock button[aria-current]{background:#203951;color:#84efff}
+ .gx-app .gx-schedule .gx-page-heading{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+ .gx-app .gx-schedule .gx-page-heading select,.gx-period>div{width:100%;max-width:100%;min-width:0}
+ .gx-schedule .gx-page-heading h1{overflow-wrap:anywhere}
+ .gx-bars{scrollbar-color:var(--gx-cyan) var(--gx-navy)}
+ .gx-client-due .gx-section-heading,.gx-contact .gx-section-heading{align-items:start}
+ .gx-period>div+div button{flex:1}
+ .gx-period h2{min-width:0;flex:1;font-size:16px}
+ .gx-app .gx-period button,.gx-contact button,.gx-due button,.gx-client-due .gx-section-heading button{min-height:44px}
+ .gx-app input:not([type=checkbox]),.gx-app textarea,.gx-app select{font-size:16px}
+ .gx-dates{padding:8px;gap:1px}
+ .gx-dates button{min-height:46px}
+ .gx-due .gx-due-row{grid-template-columns:auto minmax(0,1fr);gap:5px 12px}
+ .gx-due-row>:last-child{grid-column:2}
+ .gx-app .gx-section-heading{flex-wrap:wrap;gap:10px}
+ .gx-app .gx-tabs{overflow-x:auto;gap:10px}
+ .gx-app .gx-tabs button{padding:10px 6px;white-space:nowrap}
+}

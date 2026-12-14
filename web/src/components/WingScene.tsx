@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import gsap from "gsap";
@@ -86,26 +86,23 @@ function featherGeometry(pts: Array<[number, number]>, depth: number) {
    al SVG cuando no hay WebGL o hay reduced-motion. */
 export default function WingScene() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [fallback, setFallback] = useState(false);
+  const markRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mark = markRef.current;
+    if (!mark || reduced) return;
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     } catch {
-      setFallback(true);
       return;
     }
-    if (reduced) {
-      renderer.dispose();
-      setFallback(true);
-      return;
-    }
-
+    mark.hidden = true;
+    container.hidden = false;
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
@@ -248,12 +245,13 @@ export default function WingScene() {
       pmrem.dispose();
       renderer.dispose();
       renderer.domElement.remove();
+      mark.hidden = false;
+      container.hidden = true;
     };
   }, []);
 
-  if (fallback) {
-    return <WingMark className="h-auto w-full opacity-70" />;
-  }
-
-  return <div ref={containerRef} aria-hidden className="h-full w-full" />;
+  return <>
+    <div ref={markRef} aria-hidden><WingMark className="h-auto w-full opacity-70" /></div>
+    <div hidden ref={containerRef} aria-hidden className="h-full w-full" />
+  </>;
 }

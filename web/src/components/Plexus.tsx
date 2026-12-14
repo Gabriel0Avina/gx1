@@ -10,6 +10,17 @@ type PlexusProps = {
   connectDistance?: number;
 };
 
+function seededRandom(seed: number) {
+    let s = seed;
+    return () => {
+      s |= 0;
+      s = (s + 0x6d2b79f5) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
 /* Textura plexus: eco del video de marca (puntos conectados en el estudio).
    SVG estático — sin canvas, sin rAF. Posiciones deterministas por seed
    (mulberry32) para que server y cliente rendericen idéntico. El drift
@@ -23,15 +34,7 @@ export default function Plexus({
   connectDistance = 0.22,
 }: PlexusProps) {
   const { points, lines } = useMemo(() => {
-    let s = seed;
-    const rand = () => {
-      s |= 0;
-      s = (s + 0x6d2b79f5) | 0;
-      let t = Math.imul(s ^ (s >>> 15), 1 | s);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-
+    const rand = seededRandom(seed);
     const pts = Array.from({ length: count }, (_, i) => ({
       id: i,
       x: rand() * 100,
